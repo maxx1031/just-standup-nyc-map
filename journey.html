@@ -7,11 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=JetBrains+Mono:wght@500;700&family=Rubik+Wet+Paint&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* Runs the whole story at phone size without changing the modules:
+/* Runs the whole story at phone size without changing the modules. Only part 1 happens on the phone;
+   when the warm-up is done the phone says "look up" and the big screen (?mirror) plays parts 2–3 itself:
    card 1 NO EQUIPMENT → module 1 warm-up (motion/play.html)
    card 2 NO PLACE     → module 2 NYC → DUMBO → ink a spot (index.html → 泼墨小样.html)
-   card 3 NO COACH     → module 3 the 10.14 Just Standup app (served at /m3/), played by itself: no phone input needed
-   finale              → chapters.html?card=end: NO EQUIPMENT, NO SPACE, NO COACH, NO PROBLEM. JUST STANDUP
+   card 3 NO TIME      → module 3 the 10.14 Just Standup app (served at /m3/), played by itself: no phone input needed
+   finale              → chapters.html?card=end: NO EQUIPMENT, NO PLACE, NO TIME, NO PROBLEM. JUST STANDUP
    Cards are chapters.html?card=N. On a laptop the phone sits beside the step list; on a phone it is full screen.
    ?mirror=ID turns this page into the laptop copy that follows phone ID (used in journey-monitor.html). */
 :root{--bg:#0B0F0E;--panel:#141A18;--line:rgba(237,243,239,.10);--fg:#EDF3EF;--mute:#8FA39A;--lime:#C6FF3D;--pink:#FF4FA3;--blue:#3D8BFF;--violet:#8A5CFF;color-scheme:dark}
@@ -60,7 +61,7 @@ li.done b{background:var(--fg);color:#160616}
   <ol>
     <li id="s1" style="--c:var(--pink)"><b>1</b><span><em>NO EQUIPMENT</em><strong>Warm-up</strong>3 straights, 3 uppercuts, 3 shots</span></li>
     <li id="s2" style="--c:var(--lime)"><b>2</b><span><em>NO PLACE</em><strong>Explore NYC</strong>Dive into DUMBO, ink the Bridge Lawn</span></li>
-    <li id="s3" style="--c:var(--blue)"><b>3</b><span><em>NO COACH</em><strong>Your coach</strong>Scan your space, train with a coach</span></li>
+    <li id="s3" style="--c:var(--blue)"><b>3</b><span><em>NO TIME</em><strong>Office gym</strong>Your workplace becomes the gym</span></li>
   </ol>
   <div class="tools">
     <button id="restart" type="button">Restart</button>
@@ -83,9 +84,9 @@ const COLOR = { 1: 'var(--pink)', 2: 'var(--lime)', 3: 'var(--blue)', 4: 'var(--
 const STAGES = [
   { mod: 1, src: 'chapters.html?card=0' },
   { mod: 1, src: 'motion/play.html' },
-  { mod: 2, src: 'chapters.html?card=1' },
+  { mod: 2, src: 'chapters.html?card=1&auto' },   // cards 2 and 3 run on the big screen: they smash themselves
   { mod: 2, src: 'index.html' },            // → 泼墨小样.html happens inside module 2
-  { mod: 3, src: 'chapters.html?card=2' },
+  { mod: 3, src: 'chapters.html?card=2&auto' },
   { mod: 3, src: 'm3/' },
   { mod: 4, src: 'chapters.html?card=end' },   // mod 4 = all three modules done
 ];
@@ -109,7 +110,7 @@ function render() {
   ['s1', 's2', 's3'].forEach((id, i) => { $('#' + id).classList.toggle('on', i + 1 === m); $('#' + id).classList.toggle('done', i + 1 < m); });
 }
 
-// ink in the next module's colour floods the phone, the next page loads underneath, then the ink fades
+// ink in the next module's colour floods the screen, the next page loads underneath, then the ink fades
 function go(src, m) {
   if (advancing) return;
   advancing = true;
@@ -122,42 +123,43 @@ function go(src, m) {
     }, 300), { once: true });
   }, 650);
 }
-/* Module 3 plays itself: press the app's own buttons in order, lingering on each screen.
-   It stops on the final summary. Runs on the phone and in the laptop copy alike. */
-const PLAN = [
-  ['[data-action=scanned]', 2500],                 // Scan your space → Build my 3D space
-  ['[data-action=built]:not([disabled])', 1500],   // build finishes → See my space
-  ['[data-action=enterSpace]', 3000],              // Enter my space
-  ['[data-action=start]', 3000],                   // Start my minutes / Continue · stop N / See today's summary
-  ['[data-action=arrive]', 4000],                  // walk there → I'm here · Show the move
-  ['[data-complete]', 7000],                       // the coach video → Done with this move
-];
+function advance() { const n = stage() + 1; if (n > 0 && n < STAGES.length) go(STAGES[n].src, STAGES[n].mod); }
+
+/* Parts 2 and 3 play themselves on the big screen: press each page's own buttons in order,
+   lingering on every screen. Part 2 = dive into DUMBO and ink the open spot; part 3 = the 10.14 app. */
+const PLANS = {
+  3: [
+    ['#btn-enter:not([disabled])', 2500],            // NYC → Enter Brooklyn
+    ['#btn-ink:not([hidden])', 3000],                // landed in DUMBO → Ink this spot
+    ['#cta:not(.ghost)', 2500],                      // the spot's video → Claim this spot
+  ],
+  5: [
+    ['[data-action=scanned]', 2500],                 // Scan your space → Build my 3D space
+    ['[data-action=built]:not([disabled])', 1500],   // build finishes → See my space
+    ['[data-action=enterSpace]', 3000],              // Enter my space
+    ['[data-action=start]', 3000],                   // Start my minutes / Continue · stop N / See today's summary
+    ['[data-action=arrive]', 4000],                  // walk there → I'm here · Show the move
+    ['[data-complete]', 7000],                       // the coach video → Done with this move
+  ],
+};
 let pilot = 0;
 function autopilot() {
   clearInterval(pilot);
+  const s0 = stage(), plan = PLANS[s0];
+  if (!plan) return;
   let seen = null, since = 0;
   pilot = setInterval(() => {
-    if (stage() !== 5) return clearInterval(pilot);
+    if (stage() !== s0) return clearInterval(pilot);
     let d; try { d = frame.contentDocument; } catch (e) { return; }
-    const hit = PLAN.map(([q, wait]) => [d.querySelector(q), wait]).find(([el]) => el);
-    if (!hit) { seen = null; return; }                // e.g. still building, or the summary: just watch
+    const hit = plan.map(([q, wait]) => [d.querySelector(q), wait]).find(([el]) => el);
+    if (!hit) { seen = null; return; }                // e.g. still building or flying: just watch
     const [el, wait] = hit;
     if (el !== seen) { seen = el; since = Date.now(); return; }
     if (Date.now() - since >= wait) { seen = null; el.click(); }
   }, 250);
 }
-frame.addEventListener('load', () => { if (stage() === 5) autopilot(); });
-
-function advance() { const n = stage() + 1; if (n > 0 && n < STAGES.length) go(STAGES[n].src, STAGES[n].mod); }
-
-if (!MIRROR) phone(); else mirror();
-
-/* ---------- on the phone: run the story and report it to the laptop ---------- */
-function phone() {
-  frame.src = STAGES[0].src;
-  Motion.hello('journey'); Motion.startLink();
-  addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'chapter-next') advance(); });
-  // a module is done when its own screen says so; 1 s later (the fanfare has just played) move on
+// a module is done when its own screen says so: warm-up after 1 s, a claimed spot at once, the coach summary after 3 s
+function whenDone(fn) {
   let doneAt = 0;
   setInterval(() => {
     render();
@@ -170,45 +172,57 @@ function phone() {
     } catch (e) {}
     if (!done || advancing) { doneAt = 0; return; }
     doneAt = doneAt || Date.now();
-    // 1 s after the module says done; the coach summary stays up a little longer before the finale
-    if (Date.now() - doneAt > (s === 5 ? 3000 : 1000)) { doneAt = 0; advance(); }
+    if (Date.now() - doneAt >= ({ 1: 1000, 3: 0, 5: 3000 })[s]) { doneAt = 0; fn(s); }
   }, 300);
-  // report the page and each tap, so the laptop copy can follow (module 1 streams its own state)
-  const TAPS = ['#goBtn', '#btn-enter', '#btn-back', '#btn-ink', '#btn-sound', '#btn-retry', '#cta', 'a.sect'];
-  const pathOf = el => { const p = []; for (; el && el.parentElement && el !== frame.contentDocument.body; el = el.parentElement) p.unshift([...el.parentElement.children].indexOf(el)); return p; };
+}
+
+if (!MIRROR) phone(); else mirror();
+
+/* ---------- on the phone: only part 1 (card 1 + warm-up); then the big screen takes over ---------- */
+function phone() {
+  // opened on a laptop by itself (no phone, no big screen): this page plays all three parts, like the big screen does
+  const DESK = matchMedia('(hover:hover) and (pointer:fine)').matches && !('ontouchstart' in window);
+  frame.src = STAGES[0].src;
+  Motion.hello('journey'); Motion.startLink();
+  addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'chapter-next' && (DESK || stage() === 0)) advance(); });
+  function handoff() {
+    if (DESK) return advance();
+    Motion.emit({ type: 'journey', step: 2, stage: 2, handoff: true, page: STAGES[2].src });
+    go('chapters.html?card=up', 1);
+  }
+  whenDone(s => { if (s === 1) handoff(); else if (DESK && s >= 3) advance(); });
+  if (DESK) frame.addEventListener('load', autopilot);
+  // card 1's smash and button are mirrored on the big screen; module 1 streams its own state
   function onTap(e) {
-    const d = frame.contentDocument, t = e.target;
-    const sel = TAPS.find(q => t.closest(q));
-    if (sel) return Motion.emit({ type: 'tap', sel });
-    for (const q of ['.pin', '.seg']) {
-      const el = t.closest(q);
-      if (el) return Motion.emit({ type: 'tap', sel: q, i: [...d.querySelectorAll(q)].indexOf(el) });
-    }
+    const t = e.target;
+    if (t.closest('#goBtn')) return Motion.emit({ type: 'tap', sel: '#goBtn' });
     const st = t.closest('#stage');
-    if (st) { const r = st.getBoundingClientRect(); return Motion.emit({ type: 'tap', sel: '#stage', fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height }); }
-    const btn = t.closest('button, a, [role="button"], label, input');   // module 3 and anything else: by position in the page
-    if (btn) Motion.emit({ type: 'tap', path: pathOf(btn) });
+    if (st) { const r = st.getBoundingClientRect(); Motion.emit({ type: 'tap', sel: '#stage', fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height }); }
   }
   frame.addEventListener('load', () => {
     const s = stage();
-    Motion.emit({ type: 'journey', step: s < 0 ? 0 : STAGES[s].mod, stage: s, page: rel() });
-    if (s !== 1) try { frame.contentDocument.addEventListener('click', onTap, true); } catch (e) {}
+    if (s < 0) return;   // the "look up" screen is not reported: the big screen keeps its own place
+    Motion.emit({ type: 'journey', step: STAGES[s].mod, stage: s, page: rel() });
+    if (s === 0) try { frame.contentDocument.addEventListener('click', onTap, true); } catch (e) {}
   });
   $('#restart').onclick = () => go(STAGES[0].src, 1);
-  $('#skip').onclick = advance;
+  $('#skip').onclick = () => stage() === 1 ? handoff() : advance();
 }
 
-/* ---------- on the laptop: follow the phone ---------- */
+/* ---------- on the laptop: follow the phone through part 1, then play parts 2–3 here ---------- */
 function mirror() {
   const M1 = 'motion/play.html?mirror=' + encodeURIComponent(MIRROR);
+  const bus = parent !== window && parent.MONITOR_BUS;   // inside journey-monitor.html: share its single stream
+  let solo = false, told = 0;
   frame.src = STAGES[0].src;
   $('.tools').hidden = true;
-  setInterval(render, 300);
-  function replay(ev, tries = 0) {   // targets can still be busy or hidden here (e.g. the map is flying), so retry briefly
+  frame.addEventListener('load', () => { if (solo) autopilot(); });
+  addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'chapter-next' && solo) advance(); });
+  whenDone(s => { if (solo && s >= 3) advance(); });
+  setInterval(() => { const m = mod(); if (solo && m !== told) { told = m; bus && bus.step && bus.step(m); } }, 300);   // tell the monitor which chapter is up
+  function replay(ev, tries = 0) {   // the target can still be loading here, so retry briefly
     let d; try { d = frame.contentDocument; } catch (e) { return; }
-    let el;
-    if (ev.path) { el = d.body; for (const i of ev.path) el = el && el.children[i]; }
-    else el = ev.sel === '.pin' || ev.sel === '.seg' ? d.querySelectorAll(ev.sel)[ev.i] : d.querySelector(ev.sel);
+    const el = d.querySelector(ev.sel);
     if (!el || el.disabled || el.hidden || el.closest('[hidden]')) { if (tries < 30) setTimeout(() => replay(ev, tries + 1), 300); return; }
     if (ev.sel === '#stage') {
       const r = el.getBoundingClientRect();
@@ -216,13 +230,17 @@ function mirror() {
     } else el.click();
   }
   const handle = msg => (msg.events || []).forEach(ev => {
-    if (ev.type === 'journey' && ev.page) {
-      const want = /play\.html/.test(ev.page) ? M1 : ev.page;
-      if (decodeURIComponent(rel()) !== decodeURIComponent(want)) go(want, ev.step);
+    if (ev.type === 'journey' && ev.handoff) {   // the phone finished the warm-up: from here the big screen runs on its own
+      if (!solo) { solo = true; told = 0; go(STAGES[2].src, 2); }
+      return;
     }
-    if (ev.type === 'tap' && stage() !== 1 && stage() !== 5) replay(ev);   // module 3 plays itself here too
+    if (ev.type === 'journey' && (ev.stage === 0 || ev.stage === 1)) {   // phone is (re)starting part 1: follow it
+      solo = false;
+      const want = ev.stage === 1 ? M1 : ev.page;
+      if (decodeURIComponent(rel()) !== decodeURIComponent(want)) go(want, 1);
+    }
+    if (ev.type === 'tap' && !solo && stage() === 0) replay(ev);
   });
-  const bus = parent !== window && parent.MONITOR_BUS;   // inside journey-monitor.html: share its single stream
   if (bus) bus.on(handle);
   else new EventSource('/stream?id=' + encodeURIComponent(MIRROR)).onmessage = e => handle(JSON.parse(e.data));
 }

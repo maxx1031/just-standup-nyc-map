@@ -10,9 +10,10 @@
 /* Chapter cards between the modules, in the style of 01_Pitch/demo2-runner.html:
    excuses fly past → a fist smashes the screen → the answer is revealed with music.
    One card per module, each in its module colour: 1 NO EQUIPMENT (pink, punchy track),
-   2 NO PLACE (green, calm track), 3 NO COACH (blue). The question always sits dead centre.
+   2 NO PLACE (green, calm track), 3 NO TIME (blue). The question always sits dead centre.
    The flying one-liners only run on the opening card; later cards keep just the taped strips.
-   ?card=end is the finale: NO EQUIPMENT, / NO SPACE, / NO COACH, / NO PROBLEM. / JUST STANDUP, one size, stamped in line by line.
+   &auto (big screen) smashes and moves on by itself. ?card=up is the phone's last screen: look at the big screen.
+   ?card=end is the finale: NO EQUIPMENT, / NO PLACE, / NO TIME, / NO PROBLEM. / JUST STANDUP, one size, stamped in line by line.
    Phone-shaped on a laptop, full screen on a phone. Tap / Space = smash, then next. */
 :root{
   --bg:#0B0F0E; --fg:#EDF3EF; --mute:#8FA39A; --lime:#C6FF3D; --pink:#FF4FA3; --cyan:#5EE6D0; --violet:#8A5CFF; --yellow:#FFE45E;
@@ -78,6 +79,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .go-btn.in{opacity:1;pointer-events:auto;transition:opacity .4s .5s}   /* fade in only; gone at once on the next card */
 .go-btn:active{transform:skewX(-10deg) translateY(1cqw);box-shadow:none}
 
+/* phone's last screen */
+.up{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4cqw;padding:0 8cqw;text-align:center;background:radial-gradient(circle at 50% 40%,rgba(255,79,163,.2),#0a0807 65%)}
+.up .eyes{font-size:22cqw;line-height:1;animation:look 1.6s ease-in-out infinite}
+@keyframes look{50%{transform:translateY(-3cqw)}}
+.up h1{margin:0;font:400 17cqw/.95 var(--drip);color:var(--pink);-webkit-text-stroke:.6cqw var(--ink);text-shadow:1.4cqw 1.4cqw 0 var(--ink);transform:skewX(-10deg) rotate(-3deg)}
+.up p{margin:0;font:5.4cqw/1.3 var(--marker);color:var(--fg)}
 /* finale */
 .end{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3.5cqw;padding:0 6cqw;text-align:center;
   background:radial-gradient(circle at 18% 22%,rgba(255,79,163,.22),transparent 45%),radial-gradient(circle at 85% 50%,rgba(198,255,61,.16),transparent 45%),radial-gradient(circle at 30% 85%,rgba(61,139,255,.22),transparent 45%),#0a0807}
@@ -105,10 +112,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <p id="sub"></p>
   </section>
   <button class="go-btn" id="goBtn" type="button"></button>
+  <section class="up" id="up" hidden aria-live="polite">
+    <div class="eyes" aria-hidden="true">👀</div>
+    <h1>LOOK UP!</h1>
+    <p>The big screen takes it from here.</p>
+  </section>
   <section class="end" id="end" hidden aria-live="polite">
     <div class="l pink">NO EQUIPMENT,</div>
-    <div class="l green">NO SPACE,</div>
-    <div class="l blue">NO COACH,</div>
+    <div class="l green">NO PLACE,</div>
+    <div class="l blue">NO TIME,</div>
     <div class="l white">NO PROBLEM.</div>
     <div class="l brand">JUST STANDUP</div>
     <div class="snd" id="snd">TAP FOR SOUND 🔊</div>
@@ -125,16 +137,18 @@ const CARDS = [
     excuses: ['I don’t have dumbbells', 'No yoga mat', 'Gym is $90 a month', 'My bands broke', 'No pull-up bar', 'Need new sneakers', 'No treadmill at home', 'Can’t afford a trainer'] },
   { q: 'NO PLACE?', sub: 'The whole city is your gym.', next: 'EXPLORE NYC →', music: 'calm', accent: 'var(--lime)', deep: '#4d6b12',
     strips: ['NO PLACE ✕ NO GYM NEAR ME ✕ ', 'TOO SMALL ✕ TOO FAR ✕ ', 'NO SPACE ✕ MAYBE TOMORROW ✕ '] },
-  { q: 'NO COACH?', sub: 'Your phone coaches every rep.', next: 'MEET YOUR COACH →', music: 'punchy', accent: 'var(--blue)', deep: '#1b3c7a',
-    strips: ['NO COACH ✕ NO TRAINER ✕ ', 'NO PLAN ✕ NO FEEDBACK ✕ ', 'NO ONE TO ASK ✕ MAYBE TOMORROW ✕ '] }
+  { q: 'NO TIME?', sub: 'Your workplace is your gym.', next: 'SHOW ME →', music: 'punchy', accent: 'var(--blue)', deep: '#1b3c7a',
+    strips: ['NO TIME ✕ MAYBE TOMORROW ✕ ', 'DEADLINE ✕ STANDUP IN 5 ✕ ', 'TOO BUSY ✕ AFTER THIS SPRINT ✕ '] }
 ];
 let card = 0, smashed = false;
 // ?card=N: show just that card (inside journey.html); its button then tells the journey to move on
 const ONLY = new URLSearchParams(location.search).get('card');
+const AUTO = new URLSearchParams(location.search).has('auto');   // big screen: smash and move on without a tap
 
 /* ---------- build a card ---------- */
 function build(i) {
   card = i; smashed = false;
+  if (AUTO) setTimeout(smash, 1600);
   const c = CARDS[i], j = $('#junk');
   const root = document.documentElement.style; root.setProperty('--accent', c.accent); root.setProperty('--accent-deep', c.deep);
   [...$('#mods').children].forEach((d, k) => d.classList.toggle('on', k === i));
@@ -187,6 +201,7 @@ function smash() {
     });
     setTimeout(() => { f.style.opacity = '0'; f.classList.remove('go'); }, 250);
     setTimeout(() => { $('#q').classList.add('struck'); $('#reveal').classList.add('in'); $('#goBtn').classList.add('in'); }, 700);
+    if (AUTO) setTimeout(next, 3200);
     setTimeout(() => startMusic(CARDS[card].music), 300);
   }, 380);
 }
@@ -275,10 +290,10 @@ function Calm() {
 }
 
 /* ---------- input ---------- */
-$('#stage').addEventListener('click', e => { if (ONLY !== 'end' && !e.target.closest('#goBtn')) smash(); });
+$('#stage').addEventListener('click', e => { if (ONLY !== 'end' && ONLY !== 'up' && !e.target.closest('#goBtn')) smash(); });
 $('#goBtn').addEventListener('click', e => { e.stopPropagation(); next(); });
 addEventListener('keydown', e => {
-  if (ONLY === 'end') return;
+  if (ONLY === 'end' || ONLY === 'up') return;
   if ([' ', 'Enter', 'ArrowRight'].includes(e.key)) { e.preventDefault(); smashed ? next() : smash(); }
   if (e.key === 'ArrowLeft' && ONLY == null) { e.preventDefault(); stopMusic(); build(Math.max(0, card - 1)); }
 });
@@ -320,7 +335,8 @@ function fanfare() {   // the same victory brass as the warm-up (motion/core.js)
   }));
 }
 
-if (ONLY === 'end') { ['#junk', '#q', '#hint', '#reveal', '#goBtn', '.top'].forEach(q => $(q).hidden = true); document.documentElement.style.setProperty('--accent', 'var(--lime)'); finale(); }
+if (ONLY === 'up') { ['#junk', '#q', '#hint', '#reveal', '#goBtn', '.top'].forEach(q => $(q).hidden = true); $('#up').hidden = false; }
+else if (ONLY === 'end') { ['#junk', '#q', '#hint', '#reveal', '#goBtn', '.top'].forEach(q => $(q).hidden = true); document.documentElement.style.setProperty('--accent', 'var(--lime)'); finale(); }
 else build(ONLY != null ? Math.min(CARDS.length - 1, Math.max(0, +ONLY)) : 0);
 document.fonts && document.fonts.ready.then(() => { fit($('#q'), 13); fit($('#reveal h1'), 15); if (ONLY === 'end') fitSame([...document.querySelectorAll('#end .l')]); });   // re-fit once the drip font is in
 })();

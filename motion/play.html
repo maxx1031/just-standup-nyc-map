@@ -269,17 +269,37 @@ function freeHit(label, color, sound, vib, kind, swish) {
   flash(); M.play(sound); M.haptic(vib); throwInk(kind, swish);
   M.emit({ type: 'hit', kind, swish: !!swish }); pushState();
 }
-M.on('punch', kind => {
+const onPunch = kind => {
   if (phase === 'move') { if (MOVES[step].mode === 'punch') rep(false); return; }
   if (phase !== 'free') return;
   if (kind === 'straight') freeHit('STRAIGHT<br><em>BAM!</em>', 'var(--lime)', M.SND.straight, 25, 'straight');
   else freeHit('UPPER<br><em>CUT!</em>', 'var(--cyan)', M.SND.upper, [20, 30, 40], 'upper');
-});
-M.on('shot', info => {
+};
+const onShot = info => {
   if (phase === 'move') { if (MOVES[step].mode === 'shot') rep(info.swish); return; }
   if (phase !== 'free') return;
   freeHit(info.swish ? 'SWISH<br><em>SPLASH!</em>' : 'JUMP<br><em>SHOT!</em>', 'var(--yellow)', M.SND.shot, [30, 40, 60], 'shot', info.swish);
-});
+};
+M.on('punch', onPunch);
+M.on('shot', onShot);
+
+/* ---------- keyboard fallback: a laptop has no motion sensors, so SPACE throws the current move ---------- */
+const DESK = matchMedia('(hover:hover) and (pointer:fine)').matches && !('ontouchstart' in window);
+let keys = false;
+function onKey(e) {
+  if (!keys || MIRROR || e.repeat || (phase !== 'move' && phase !== 'free')) return;
+  const k = e.key.toLowerCase();
+  if (k !== ' ' && k !== 'u' && k !== 's') return;
+  e.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // SPACE must not press a focused button
+  if (phase === 'move') return MOVES[step].mode === 'shot' ? onShot({ swish: true }) : onPunch(MOVES[step].key);
+  if (k === 's' || (k === ' ' && M.S.mode === 'shot')) onShot({ swish: false });
+  else onPunch(k === 'u' ? 'upper' : 'straight');
+}
+function listenKeys() {   // focus can sit in this page, the wall iframe or the journey page around us
+  [window, parent !== window && parent, $('#scene').contentWindow].forEach(w => { try { w && w.addEventListener('keydown', onKey); } catch (e) {} });
+}
+addEventListener('pagehide', () => { try { parent !== window && parent.removeEventListener('keydown', onKey); } catch (e) {} });
 $('#fPunch').onclick = () => setFree('punch');
 $('#fShot').onclick = () => setFree('shot');
 
@@ -289,7 +309,12 @@ $('#main').onclick = async () => {
   if (phase === 'free') { const s = scene(); s && s.reset(); M.resetTeaching(); startMove(0); return; }
   b.disabled = true; b.textContent = 'STARTING…'; $('#msg').hidden = true;
   const err = await M.start();
-  if (err) { $('#msg').textContent = err; $('#msg').hidden = false; b.disabled = false; b.textContent = 'TRY AGAIN'; return; }
+  if (err && !DESK) { $('#msg').textContent = err; $('#msg').hidden = false; b.disabled = false; b.textContent = 'TRY AGAIN'; return; }
+  if (err) {   // laptop: play with the keyboard instead
+    keys = true; listenKeys();
+    const t = $('#toast'); t.hidden = false; t.textContent = 'no motion sensors here · press SPACE to throw';
+    setTimeout(() => t.hidden = true, 6000);
+  }
   b.disabled = false;
   M.resetTeaching();   // the warm-up is the calibration, so start clean
   M.startLink();       // stream sensor frames + events to the laptop monitor

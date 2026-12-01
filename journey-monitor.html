@@ -21,21 +21,38 @@ select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(-
 .status.on i{background:var(--lime);box-shadow:0 0 8px var(--lime)}
 .status.on{color:var(--fg)}
 .hint{margin-left:auto;font-size:13px;color:var(--mute)}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(200px,270px) auto minmax(0,1fr) 250px;gap:20px;padding:16px 20px 20px}
-/* far right: The Journey steps, lit by the phone's progress (same look as journey.html) */
-.steps{display:flex;flex-direction:column;justify-content:center;gap:20px}
-.steps .tag{align-self:flex-start;font:15px/1 "Bungee",Impact,sans-serif;color:var(--pink);transform:skewX(-12deg) rotate(-2deg);text-shadow:2px 2px 0 #160616}
-.steps h3{margin:0;font:400 44px/.95 "Rubik Wet Paint",Impact,sans-serif;transform:skewX(-8deg);text-shadow:3px 3px 0 #8A5CFF}
-.steps h3 em{font-style:normal;color:var(--lime)}
-.steps ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-.steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);color:var(--mute);transition:border-color .3s,color .3s}
-.steps li b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:rgba(255,255,255,.06)}
-.steps li span{font-size:14px;line-height:1.35}
-.steps li strong{display:block;font-size:15px}
-.steps li em{display:block;font:normal 11px "Bungee",Impact,sans-serif;letter-spacing:.04em;color:var(--c)}
-.steps li.on{border-color:var(--c);color:var(--fg)}
-.steps li.on b{background:var(--c);color:#160616}
-.steps li.done b{background:var(--fg);color:#160616}
+[hidden]{display:none!important}
+/* One centred row. Which panels show depends on where the phone is (body.m0 … m4, set in setMode):
+   m0 not started: QR + phone · m1 warm-up: phone + live signals · m2 NO PLACE / m3 NO TIME: text + phone + text · m4 finale: phone */
+main{flex:1;min-height:0;display:flex;justify-content:center;align-items:stretch;gap:32px;padding:16px 20px 20px}
+.join{width:280px}
+.devcol{width:min(880px,56vw)}
+.side{width:340px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.side .k{font:700 11px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--mute)}
+.side .no{align-self:flex-start;position:relative;font:400 54px/1 "Rubik Wet Paint",Impact,sans-serif;color:var(--mute);transform:skewX(-10deg) rotate(-3deg)}
+.side .no::after{content:"";position:absolute;left:-4%;right:-4%;top:50%;height:7px;background:var(--fg);transform:rotate(-5deg)}
+.side .yes{font:400 58px/1 "Rubik Wet Paint",Impact,sans-serif;color:var(--c);-webkit-text-stroke:2px #160616;text-shadow:5px 5px 0 #160616;transform:skewX(-10deg) rotate(-3deg)}
+.side p{margin:0;font-size:19px;line-height:1.45;color:var(--fg)}
+.side p b{color:var(--c)}
+.side ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.side li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:14.5px;line-height:1.4;color:var(--mute)}
+.side li b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 12px "JetBrains Mono",monospace;background:var(--c);color:#160616}
+.side li strong{display:block;color:var(--fg);font-size:15.5px}
+.side li a{color:var(--c);font-weight:700;text-decoration:none}
+.side li a:hover{text-decoration:underline}
+/* chapter list (left of the warm-up): the current chapter lit in its colour, the others dimmed */
+.chapters{width:300px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.chapters .ch{opacity:.32;transition:opacity .4s,transform .4s}
+.chapters .ch.on{opacity:1;transform:translateX(6px)}
+.chapters .n{font:700 12px "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--c)}
+.chapters .t{margin-top:4px;white-space:nowrap;font:400 32px/1 "Rubik Wet Paint",Impact,sans-serif;color:var(--c);-webkit-text-stroke:1.5px #160616;text-shadow:4px 4px 0 #160616;transform:skewX(-10deg) rotate(-2deg);transform-origin:left}
+.chapters .s{margin-top:8px;font-size:17px;color:var(--fg)}
+/* small QR under the chapters, so the audience can still join during part 1 */
+.miniqr{display:flex;align-items:center;gap:14px;margin-top:6px}
+.miniqr .q{width:112px;padding:7px;background:#fff;border-radius:12px;box-shadow:5px 5px 0 var(--pink);flex:none}
+.miniqr .q img{display:block;width:100%;image-rendering:pixelated}
+.miniqr b{font:400 26px/1 "Rubik Wet Paint",Impact,sans-serif;color:var(--fg);text-shadow:3px 3px 0 #8A5CFF}
+.miniqr small{display:block;margin-top:6px;font:13px "Permanent Marker",sans-serif;color:#5EE6D0}
 .join{display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:0}
 .join h1{margin:0;font:400 clamp(40px,5vw,64px)/.95 "Rubik Wet Paint",Impact,sans-serif;color:var(--fg);transform:skewX(-10deg) rotate(-4deg);text-shadow:4px 4px 0 #8A5CFF}
 .join h1 em{font-style:normal;color:var(--lime)}
@@ -63,21 +80,45 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(200px,270px) 
   <div class="hint">Scan the QR on a phone and tap START. Everything here follows that phone live.</div>
 </header>
 <main id="main">
-  <section class="join" aria-label="Join from your phone">
+  <section class="join" data-m="0" aria-label="Join from your phone">
     <h1>Scan me<br><em>and Try</em><span class="gloves" aria-hidden="true">🥊🥊🥊</span></h1>
     <div class="qr"><img id="qr" alt="QR code: open the player page on your phone" hidden><div class="none" id="qrNone">Starting the public link…</div></div>
     <ol><li><b>1</b>Scan with your camera</li><li><b>2</b>Tap START</li><li><b>3</b>Punch!</li></ol>
     <small id="qrUrl"></small>
   </section>
-  <div class="col"><h2>PLAYER VIEW · NO EQUIPMENT → NO PLACE → NO COACH</h2><iframe class="phone" id="left" title="Player view"></iframe></div>
-  <div class="col"><h2>DEVELOPER · LIVE SIGNALS FROM THE SAME PHONE</h2><iframe class="dev" id="right" title="Developer signals"></iframe></div>
-  <aside class="steps" aria-label="Journey progress">
-    <div class="tag">JUST STANDUP</div>
-    <h3>The<br><em>Journey</em></h3>
+  <aside class="chapters" data-m="1" aria-label="Chapters">
+    <div class="ch" data-ch="1" style="--c:#FF4FA3"><div class="n">CH 1</div><div class="t">NO EQUIPMENT?</div><div class="s">Grab your phone.</div></div>
+    <div class="ch" data-ch="2" style="--c:#C6FF3D"><div class="n">CH 2</div><div class="t">NO PLACE?</div><div class="s">New York is the gym.</div></div>
+    <div class="ch" data-ch="3" style="--c:#3D8BFF"><div class="n">CH 3</div><div class="t">NO COACH?</div><div class="s">Now you have a coach.</div></div>
+    <div class="miniqr"><div class="q"><img id="qr2" alt="QR code: try it on your phone" hidden></div><div><b>Scan me<br>and Try 🥊</b><small>Tap START, punch!</small></div></div>
+  </aside>
+  <aside class="side" data-m="2" style="--c:#C6FF3D">
+    <div class="no">NO PLACE?</div><div class="yes">NO PROBLEM.</div>
+    <p>No gym nearby? <b>The city is your gym.</b> Go to a real spot, work out, ink it.</p>
+  </aside>
+  <aside class="side" data-m="3" style="--c:#3D8BFF">
+    <div class="no">NO TIME?</div><div class="yes">NO PROBLEM.</div>
+    <p>No time to get to a gym? <b>Your workplace is the gym.</b> Upload one video of where you work and get three moves for that exact spot.</p>
+  </aside>
+  <div class="col" data-m="0 1 2 3 4"><h2>PLAYER VIEW</h2><iframe class="phone" id="left" title="Player view"></iframe></div>
+  <div class="col devcol" data-m="1"><h2>DEVELOPER · LIVE SIGNALS FROM THE SAME PHONE</h2><iframe class="dev" id="right" title="Developer signals"></iframe></div>
+  <aside class="side" data-m="2" style="--c:#C6FF3D">
+    <div class="k">HOW IT WORKS</div>
     <ol>
-      <li id="s1" style="--c:#FF4FA3"><b>1</b><span><em>NO EQUIPMENT</em><strong>Warm-up</strong>3 straights, 3 uppercuts, 3 shots</span></li>
-      <li id="s2" style="--c:#C6FF3D"><b>2</b><span><em>NO PLACE</em><strong>Explore NYC</strong>Dive into DUMBO, ink the Bridge Lawn</span></li>
-      <li id="s3" style="--c:#3D8BFF"><b>3</b><span><em>NO COACH</em><strong>Your coach</strong>Scan your space, train with a coach</span></li>
+      <li><b>1</b><span><strong>Real spots</strong>We map street spots around DUMBO and NYC.</span></li>
+      <li><b>2</b><span><strong>Go there</strong>Open the spot, move, ink it to claim it.</span></li>
+      <li><b>3</b><span><strong>Checked in</strong>GPS and an agent confirm you are really there.</span></li>
+    </ol>
+  </aside>
+  <aside class="side" data-m="3" style="--c:#3D8BFF">
+    <div class="k">HOW IT WORKS · VIDEO IN, THREE MOVES OUT</div>
+    <ol>
+      <li><b>1</b><span><strong>Upload</strong>A short video of your workplace.</span></li>
+      <li><b>2</b><span><strong><a href="https://www.daytona.io" target="_blank" rel="noopener">Daytona</a> sandbox</strong>Runs on your video, destroyed after every session. Nothing is kept.</span></li>
+      <li><b>3</b><span><strong><a href="https://aws.amazon.com/bedrock/" target="_blank" rel="noopener">Claude on AWS</a></strong>Looks at the space and finds spots you can use.</span></li>
+      <li><b>4</b><span><strong><a href="https://surrealdb.com" target="_blank" rel="noopener">SurrealDB</a></strong>A move database built from fitness sites; the agent queries it.</span></li>
+      <li><b>5</b><span><strong><a href="https://arize.com" target="_blank" rel="noopener">Arize</a> safety layer</strong>Traces every pick so unsafe or odd moves get caught.</span></li>
+      <li><b>6</b><span><strong>Three moves</strong>Each with a photo of the spot, how to do it, and a video link.</span></li>
     </ol>
   </aside>
 </main>
@@ -86,39 +127,56 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(200px,270px) 
 (() => {
 const $ = s => document.querySelector(s);
 let es = null, last = 0, frames = 0, stepNow = 0;
+// 0 = no phone yet, 1–3 = module, 4 = finale; shows only the panels tagged for it
 function steps(n) {
   stepNow = n;
-  ['s1', 's2', 's3'].forEach((id, i) => { $('#' + id).classList.toggle('on', i + 1 === n); $('#' + id).classList.toggle('done', i + 1 < n); });
+  document.querySelectorAll('[data-m]').forEach(el => el.hidden = !el.dataset.m.split(' ').includes(String(n)));
+  document.querySelectorAll('.chapters .ch').forEach(el => el.classList.toggle('on', el.dataset.ch === String(n)));
 }
+steps(0);
 // One live connection for the whole page; both panels subscribe here. (Chrome allows only 6 open
 // connections per site, so one stream per panel per tab starved the 3D wall of its downloads.)
 const listeners = new Set();
 let memo = {};   // latest journey/state event, handed to panels that subscribe late (they load after the stream opens)
-window.MONITOR_BUS = { on: fn => { listeners.add(fn); const ev = Object.values(memo); if (ev.length) fn({ frames: [], events: ev }); } };
+window.MONITOR_BUS = {
+  on: fn => { listeners.add(fn); const ev = Object.values(memo); if (ev.length) fn({ frames: [], events: ev }); },
+  step: n => steps(n),   // parts 2–3 run on the big screen itself, so the player panel reports which chapter is up
+};
 
-function follow(id) {
-  history.replaceState(null, '', '?id=' + id);
-  listeners.clear(); memo = {}; steps(0);
+// Pitch mode: after a refresh the big screen shows the QR and follows the FIRST phone that opens the journey
+// fresh (card 1); it keeps following that phone, so audience scans later don't take it over. Refresh = next round.
+// The menu can switch phones by hand; ?pin=ID follows only that phone.
+const PIN = new URLSearchParams(location.search).get('pin');
+let following = null;
+function lock(id) {
+  following = id; listeners.clear(); memo = {};
+  history.replaceState(null, '', PIN ? '?pin=' + PIN : location.pathname);
   $('#left').src = 'journey.html?mirror=' + id;
   $('#right').src = 'motion/motion-lab.html?remote=' + id;
-  if (es) es.close();
-  es = new EventSource('/stream?id=' + encodeURIComponent(id));
-  es.onmessage = e => {
-    const m = JSON.parse(e.data); last = Date.now(); frames += (m.frames || []).length;
-    listeners.forEach(fn => { try { fn(m); } catch (err) { console.error(err); } });
-    (m.events || []).forEach(ev => {
-      if (ev.type === 'journey' || ev.type === 'state') memo[ev.type] = ev;
-      if (ev.type === 'journey') steps(ev.step);
-      else if (ev.type === 'state' && !stepNow) steps(1);
-    });
-  };
+  listDevices();
 }
+es = new EventSource('/stream?id=*');   // one stream for every phone; only the followed one is used
+es.onmessage = e => {
+  const m = JSON.parse(e.data);
+  if (m.catchup) return;   // a refreshed monitor starts from the top (QR) instead of resuming an old place
+  const fresh = (m.events || []).some(ev => ev.type === 'journey' && ev.stage === 0);
+  if (!following && fresh && (!PIN || m.id === PIN)) lock(m.id);
+  if (m.id !== following) return;
+  last = Date.now(); frames += (m.frames || []).length;
+  listeners.forEach(fn => { try { fn(m); } catch (err) { console.error(err); } });
+  (m.events || []).forEach(ev => {
+    if (ev.type === 'journey' || ev.type === 'state') memo[ev.type] = ev;
+    if (ev.type === 'journey' && (ev.stage === 0 || ev.stage === 1)) steps(ev.stage);   // card 1 = the QR start screen, warm-up = part 1
+    else if (ev.type === 'state' && !stepNow) steps(1);
+  });
+};
+$('#left').src = 'chapters.html?card=0';   // preview until a phone scans in
 // connection light: green while packets keep arriving
 let lastFrames = 0;
 setInterval(() => {
   const age = Date.now() - last, on = last && age < 1500, hz = (frames - lastFrames); lastFrames = frames;
   $('#status').classList.toggle('on', !!on);
-  $('#statusTxt').textContent = !last ? 'waiting for the phone' : on ? 'live · ' + hz + ' samples/s' : 'no data for ' + Math.round(age / 1000) + ' s';
+  $('#statusTxt').textContent = !last ? 'waiting for a phone to scan the QR' : on ? 'live · ' + hz + ' samples/s' : 'no data for ' + Math.round(age / 1000) + ' s';
 }, 1000);
 
 // QR for the public player link; re-check so a restarted tunnel (new address) updates it
@@ -126,21 +184,22 @@ let qrFor = '';
 function loadQR() {
   fetch('/public').then(r => r.json()).then(({ journey: url }) => {
     if (!url || url === qrFor) return;
-    qrFor = url; $('#qr').src = '/qr.svg?p=journey&u=' + encodeURIComponent(url); $('#qr').hidden = false; $('#qrNone').hidden = true;
+    qrFor = url; $('#qr').src = $('#qr2').src = '/qr.svg?p=journey&u=' + encodeURIComponent(url); $('#qr').hidden = $('#qr2').hidden = false; $('#qrNone').hidden = true;
     $('#qrUrl').textContent = url.replace('https://', '');
   }).catch(() => {});
 }
 loadQR(); setInterval(loadQR, 10000);
 
-fetch('/devices').then(r => r.json()).then(list => {
-  const phones = list.filter(d => /iPhone|Android/.test(d.ua)).concat(list.filter(d => !/iPhone|Android/.test(d.ua)));
-  if (!phones.length) { $('#statusTxt').textContent = 'no phone yet · scan the QR'; setTimeout(() => location.reload(), 5000); return; }
-  $('#dev').innerHTML = phones.map(d => '<option value="' + d.id + '">' + d.name + ' · ' + d.id + (/MicroMessenger/.test(d.ua) ? ' (WeChat)' : /CriOS/.test(d.ua) ? ' (Chrome)' : '') + '</option>').join('');
-  const want = new URLSearchParams(location.search).get('id');
-  const pick = phones.find(d => d.id === want) || phones[0];
-  $('#dev').value = pick.id; follow(pick.id);
-  $('#dev').onchange = () => follow($('#dev').value);
-});
+function listDevices() {
+  fetch('/devices').then(r => r.json()).then(list => {
+    const phones = list.filter(d => /iPhone|Android/.test(d.ua)).concat(list.filter(d => !/iPhone|Android/.test(d.ua)));
+    $('#dev').innerHTML = '<option value="">auto · first phone to scan</option>' + phones.map(d => '<option value="' + d.id + '">' + d.name + ' · ' + d.id +
+      (/MicroMessenger/.test(d.ua) ? ' (WeChat)' : /CriOS/.test(d.ua) ? ' (Chrome)' : /iPhone/.test(d.ua) ? ' (Safari)' : '') + '</option>').join('');
+    $('#dev').value = following || '';
+  });
+}
+listDevices();
+$('#dev').onchange = () => { if ($('#dev').value) lock($('#dev').value); };
 })();
 </script>
 </body>

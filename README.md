@@ -27,6 +27,11 @@ Scan the QR code on the laptop and your phone becomes the controller. No watch, 
 - **Recognition:** the phone streams its accelerometer and gyroscope at 60 Hz. A punch is matched to the nearest punch you taught it (straight or uppercut). A jump shot is detected from an upward push plus a dip, a wrist flick or airtime.
 - **Feedback:** every recognized move throws a splash of ink onto a toon-shaded Brooklyn wall (DUMBO), with its own sound.
 - **Live monitor:** the laptop shows the QR code, a live mirror of the player's phone, and the raw motion signals behind every prediction.
+- **No phone handy?** On a laptop, `motion/play.html` falls back to the keyboard: SPACE throws the current move, U an uppercut, S a jump shot.
+
+**See it:** [live monitor recording](01_demo/act1_live_monitor.mp4) · [ink mode recording](01_demo/act1_ink_mode.mp4) · [play screens](01_demo/v3-motion-play-screens.html)
+
+**Code:** `motion/core.js` (sensor stream, punch and jump-shot recognition, sounds) · `motion/play.html` (phone game) · `motion/monitor.html` and `journey-monitor.html` (laptop monitor) · `motion/motion-lab.html` (signal lab and recorder) · `Ink Mode Lab.html` and `泼墨小样.html` (ink effects) · `布鲁克林伪3D.html` (the DUMBO wall).
 
 ## Act 2 · No place? No problem.
 

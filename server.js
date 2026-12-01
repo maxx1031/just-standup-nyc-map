@@ -78,7 +78,7 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
     res.write('retry: 1000\n\n');
     const known = live[id] ? [live[id].journey, live[id].state].filter(Boolean) : [];   // a page opened mid-way catches up
-    if (known.length) res.write('data: ' + JSON.stringify({ id, at: Date.now(), frames: [], events: known }) + '\n\n');
+    if (known.length) res.write('data: ' + JSON.stringify({ id, at: Date.now(), catchup: true, frames: [], events: known }) + '\n\n');
     const c = { id, res }; subs.add(c);
     const ka = setInterval(() => res.write(': ka\n\n'), 15000);
     req.on('close', () => { subs.delete(c); clearInterval(ka); });
@@ -100,15 +100,19 @@ http.createServer((req, res) => {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end('not found'); }
     const type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
+    // media and vendored libraries never change during the demo: let phones keep them for an hour, so a crowd
+    // does not re-download the music on every card; pages and our own scripts stay fresh (no-store)
+    const ext = path.extname(file).toLowerCase();
+    const cache = /^\.(mp3|mp4|m4a|wav|jpg|png|webp|svg|ply|geojson)$/.test(ext) || /[\/]lib[\/]/.test(file) ? 'public, max-age=3600' : 'no-store';
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
     if (m && (m[1] || m[2])) {
       let start = m[1] ? +m[1] : st.size - +m[2], end = m[1] && m[2] ? +m[2] : st.size - 1;
       if (start >= st.size || start > end) { res.writeHead(416, { 'content-range': `bytes */${st.size}` }); return res.end(); }
       end = Math.min(end, st.size - 1);
-      res.writeHead(206, { 'content-type': type, 'content-range': `bytes ${start}-${end}/${st.size}`, 'accept-ranges': 'bytes', 'content-length': end - start + 1, 'cache-control': 'no-store' });
+      res.writeHead(206, { 'content-type': type, 'content-range': `bytes ${start}-${end}/${st.size}`, 'accept-ranges': 'bytes', 'content-length': end - start + 1, 'cache-control': cache });
       return fs.createReadStream(file, { start, end }).pipe(res);
     }
-    res.writeHead(200, { 'content-type': type, 'content-length': st.size, 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+    res.writeHead(200, { 'content-type': type, 'content-length': st.size, 'accept-ranges': 'bytes', 'cache-control': cache });
     fs.createReadStream(file).pipe(res);
   });
 }).listen(PORT, () => console.log(`http://localhost:${PORT}/motion/play.html`));
